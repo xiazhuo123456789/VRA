@@ -52,6 +52,10 @@ powershell -ExecutionPolicy Bypass -File install.ps1 -InstallDeps
 
 详细规矩在 [SKILL.md](SKILL.md)，工具层实测数据在 [references/工具层.md](references/工具层.md)。
 
+## A-roll 卡片套框
+
+拆完要出 A-roll 成片帧，用 [`aroll-frame/`](aroll-frame/README.md)：一套横屏固定框版式，框位、圆角、描边都可调。参数来自两条参考片逐帧实测，其中最要紧的一条是**描边必须贴完画面再画**，画在贴图之前会被蒙版整条吃掉。见 [aroll-frame/README.md](aroll-frame/README.md)。
+
 ## 依赖
 
 | 依赖 | 版本 | 不装会怎样 |
