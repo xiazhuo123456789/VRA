@@ -1,3 +1,7 @@
+<p align="center">
+  <img src="assets/logo.png" alt="VRA — Video Reverse Anything" width="320">
+</p>
+
 # VRA · 逆影万物
 
 **Video Reverse Anything — AI 视频逆向工程与智能复刻系统**
