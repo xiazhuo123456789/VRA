@@ -4,6 +4,21 @@
 
 > 看懂视频如何诞生，再让 AI 创造新的作品。
 
+[![Stars](https://img.shields.io/github/stars/xiazhuo123456789/VRA?style=flat&logo=github&label=stars)](https://github.com/xiazhuo123456789/VRA/stargazers)
+[![Forks](https://img.shields.io/github/forks/xiazhuo123456789/VRA?style=flat&logo=github&label=forks)](https://github.com/xiazhuo123456789/VRA/forks)
+[![License](https://img.shields.io/github/license/xiazhuo123456789/VRA?style=flat)](LICENSE)
+[![Last Commit](https://img.shields.io/github/last-commit/xiazhuo123456789/VRA?style=flat)](https://github.com/xiazhuo123456789/VRA/commits/main)
+[![Issues](https://img.shields.io/github/issues/xiazhuo123456789/VRA?style=flat)](https://github.com/xiazhuo123456789/VRA/issues)
+![Python](https://img.shields.io/badge/python-%E2%89%A53.11-blue?style=flat&logo=python&logoColor=white)
+![Tests](https://img.shields.io/badge/tests-30%20passed-brightgreen?style=flat)
+![Version](https://img.shields.io/badge/version-2.0.0-orange?style=flat)
+[![PRs Welcome](https://img.shields.io/badge/PRs-welcome-brightgreen?style=flat)](https://github.com/xiazhuo123456789/VRA/pulls)
+
+**[简体中文](#vra--逆影万物)** · **[English](#english)**
+
+[![Get Started](https://img.shields.io/badge/GET%20STARTED-快速开始-2ea44f?style=for-the-badge)](docs/使用教程.md)
+[![Acceptance](https://img.shields.io/badge/验收报告-9%2F9%20PASS-blue?style=for-the-badge)](docs/验收报告.md)
+
 `视频拆解` `视频逆向` `爆款拆解` `风格复刻` `风格DNA` `镜头分析` `分镜制作单` `换口播重制` `AI视频` `video teardown` `video reverse engineering` `style replication`
 
 传统视频分析：输入视频 → 分析画面 → 输出报告。
