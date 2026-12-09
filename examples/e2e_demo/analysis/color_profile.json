@@ -1,0 +1,66 @@
+{
+ "per_shot": {
+  "S001": {
+   "palette": [
+    {
+     "hex": "#010703",
+     "rgb": [
+      1,
+      7,
+      3
+     ],
+     "share": 0.9729,
+     "luminance": 0.0213
+    },
+    {
+     "hex": "#0A100C",
+     "rgb": [
+      10,
+      16,
+      12
+     ],
+     "share": 0.0115,
+     "luminance": 0.0568
+    },
+    {
+     "hex": "#000602",
+     "rgb": [
+      0,
+      6,
+      2
+     ],
+     "share": 0.0076,
+     "luminance": 0.0165
+    },
+    {
+     "hex": "#020804",
+     "rgb": [
+      2,
+      8,
+      4
+     ],
+     "share": 0.0056,
+     "luminance": 0.0255
+    },
+    {
+     "hex": "#343A36",
+     "rgb": [
+      52,
+      58,
+      54
+     ],
+     "share": 0.0024,
+     "luminance": 0.2216
+    }
+   ],
+   "background_hex": "#010703",
+   "dominant_hex": "#010703",
+   "text_candidate_hex": "#343A36",
+   "text_bg_contrast": 3.8,
+   "mean_luminance": 0.0152,
+   "evidence_level": "observed",
+   "t": 0.0
+  }
+ },
+ "evidence_level": "observed"
+}

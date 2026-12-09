@@ -1,6 +1,6 @@
 interface:
-  display_name: "视频拆解复刻"
-  short_description: "moodreel 量、四轮提示词拆、hypit 复刻，三层拼成一条可复刻的拆解链"
+  display_name: "VRA · 逆影万物"
+  short_description: "VRA：视频逆向工程与智能复刻闭环——拆解、风格知识库、新内容复刻、质量纠偏"
   default_prompt: "使用 $video-teardown 帮我完成……"
 
 policy:

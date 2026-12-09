@@ -1,14 +1,34 @@
 ---
 name: video-teardown
-display_name: "视频拆解复刻"
-description: 用「测量 + 四轮拆解 + 复刻」三层把一条参考视频拆到能照着做，并能换成自己的口播和素材重制一条。第一层用 moodreel 量真实数值（切点、静止占比、运动面积、逐镜判型），第二层按固定的四轮提示词拆出画面结构、四项规矩和分镜制作单，第三层用 hypit 出 SVML 工作流或按制作单直接出片，最后用 compare/diff 做数值纠偏。当用户说要拆解视频、扒片、拆片、逐帧分析、对标一条爆款、复刻、克隆、抄结构、换口播重制、做分镜制作单、双片对比纠偏、问差几帧、从参考片反推可复用规矩、把一条片子彻底拆开、A-roll/B-roll 结构分析、要一条片子的节奏表和开工表时使用。也用于只拆不复刻（只要结构和规矩）、只比不拆（已有初版要和参考对比）。技能本身可持续加功能，扩展方式见 references/进化与扩展.md。
+display_name: "VRA · 逆影万物"
+description: VRA（Video Reverse Anything，逆影万物）——AI 视频逆向工程与智能复刻系统。2.0 提供可运行闭环：intake（链接/本地导入）→ analyze（八维测量分析）→ learn（风格 DNA）→ knowledge（版本化知识库）→ replicate（新文案迁移旧风格）→ render（FFmpeg/Hypit 适配器）→ qc（质量评估纠偏）→ feedback（经验沉淀），命令入口 python -m vra。1.x 的「测量 + 四轮拆解 + 复刻」三层流程完整保留：第一层用 moodreel 量真实数值（切点、静止占比、运动面积、逐镜判型），第二层按固定的四轮提示词拆出画面结构、四项规矩和分镜制作单，第三层用 hypit 出 SVML 工作流或按制作单直接出片，最后用 compare/diff 做数值纠偏。当用户说要拆解视频、扒片、拆片、逐帧分析、对标一条爆款、复刻、克隆、抄结构、换口播重制、做分镜制作单、双片对比纠偏、问差几帧、从参考片反推可复用规矩、把一条片子彻底拆开、A-roll/B-roll 结构分析、要一条片子的节奏表和开工表、提取风格 DNA、建风格知识库、用旧风格生成新视频时使用。也用于只拆不复刻（只要结构和规矩）、只比不拆（已有初版要和参考对比）。技能本身可持续加功能，扩展方式见 references/进化与扩展.md。
 ---
 
-# 视频拆解复刻
+# VRA · 逆影万物（视频拆解复刻）
 
 把一条参考视频拆成能照着做的规矩，再换成自己的素材复刻一条。拆的过程有数值，不靠印象。
 
-版本 1.2 2026-12-09（1.2 加：本机 Windows 跑法、shim 反噬的坑；1.1 加：分辨率分级实测、ffmpeg shim、hypit check 验证、两条新禁令）
+版本 2.0 2026-12-09（2.0：可运行系统闭环 vra 包 + 知识库 + 渲染质检；1.2 加：本机 Windows 跑法、shim 反噬的坑；1.1 加：分辨率分级实测、ffmpeg shim、hypit check 验证、两条新禁令）
+
+## VRA 2.0 系统闭环（新增，优先用）
+
+需要「拆完存下来、下次直接用」时走系统闭环，不再只出一次性报告：
+
+```bash
+python3 -m vra run 参考片.mp4 --project ./项目 --knowledge ./知识库 --text 新文案.txt
+```
+
+分步命令：intake / analyze / learn / styles / assets / replicate / render / qc / feedback / backends，
+详见 `python3 -m vra <命令> --help` 与 docs/使用教程.md。
+
+规矩：
+- 每条规则带证据等级（observed/derived/inferred/pending）、来源镜头、置信度；推断置信度强制 ≤0.5。
+- 镜头表唯一来源 analysis/shots.json（moodreel origin 优先，内置检测器兜底）。
+- 渲染失败保留分镜/时间轴/manifest；缺 ASR/TTS/LLM 标 NOT_AVAILABLE，不编造。
+- 不默认读取个人 IP、私人知识库、私有素材；素材走 assets 导入。
+- 验收以真实运行 + 测试为准：`python3 -m pytest tests/ -q`（30 项）。
+
+以下 1.x 三层流程继续有效，适合人机协作逐轮拆解、或只要 SVML 工作流的场景。
 
 ## 先确认跑在哪台机器上
 

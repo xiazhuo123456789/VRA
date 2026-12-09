@@ -3,10 +3,19 @@
 # 在 4.x 上会报 "Unrecognized option 'fps_mode'"，dossier / probe 全部跑不动。
 # 这里把它翻成等价的 -vsync，其余参数原样透传。
 # 用法：PATH="<技能目录>/scripts/ffmpeg-shim:$PATH" moodreel dossier ...
+# P0 修复：不再写死 /usr/bin/ffmpeg，动态找 PATH 里第一个非 shim 的 ffmpeg。
+self_dir="$(cd "$(dirname "$0")" && pwd)"
+real_ffmpeg=""
+IFS=':' read -ra dirs <<< "$PATH"
+for d in "${dirs[@]}"; do
+  [ "$d" = "$self_dir" ] && continue
+  if [ -x "$d/ffmpeg" ]; then real_ffmpeg="$d/ffmpeg"; break; fi
+done
+[ -z "$real_ffmpeg" ] && real_ffmpeg="/usr/bin/ffmpeg"
 args=(); skip=0
 for a in "$@"; do
   if [ $skip -eq 1 ]; then args+=("-vsync" "$a"); skip=0; continue; fi
   if [ "$a" = "-fps_mode" ]; then skip=1; continue; fi
   args+=("$a")
 done
-exec /usr/bin/ffmpeg "${args[@]}"
+exec "$real_ffmpeg" "${args[@]}"

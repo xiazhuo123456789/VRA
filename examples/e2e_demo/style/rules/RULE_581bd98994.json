@@ -1,0 +1,24 @@
+{
+ "rule_id": "RULE_581bd98994",
+ "category": "composition",
+ "name": "构图倾向",
+ "description": "视觉重心、留白与对称性（逐帧测量汇总）",
+ "parameters": {
+  "mean_visual_center": [
+   0.344,
+   0.782
+  ],
+  "mean_negative_space": 0.95,
+  "mean_symmetry": 0.972,
+  "on_thirds_ratio": 0.5
+ },
+ "evidence_level": "observed",
+ "confidence": 0.85,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

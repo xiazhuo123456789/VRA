@@ -1,0 +1,92 @@
+{
+ "ocr_engine": {
+  "available": true,
+  "engine": "tesseract",
+  "version": "tesseract 4.1.1",
+  "langs": [
+   "chi_sim",
+   "eng",
+   "osd"
+  ]
+ },
+ "subtitle_stats": {
+  "count": 1,
+  "mean_relative_size": 0.0222,
+  "mean_center_y": 0.953,
+  "colors": [
+   "#6D736F"
+  ],
+  "in_bottom_safe_area": true
+ },
+ "title_stats": {
+  "count": 1,
+  "mean_relative_size": 0.1111,
+  "mean_center_y": 0.494,
+  "colors": [
+   "#666A67"
+  ],
+  "in_bottom_safe_area": false
+ },
+ "subtitle_regions": [
+  {
+   "text": "leoteardown -demo",
+   "kind": "subtitle",
+   "bbox_norm": [
+    0.067,
+    0.942,
+    0.225,
+    0.964
+   ],
+   "relative_font_size": 0.0222,
+   "center": [
+    0.146,
+    0.953
+   ],
+   "color_hex": "#6D736F",
+   "confidence": 0.44,
+   "evidence_level": "observed",
+   "shot_id": "S001",
+   "t": 0.0
+  }
+ ],
+ "title_regions": [
+  {
+   "text": "& moodreel",
+   "kind": "headline",
+   "bbox_norm": [
+    0.291,
+    0.439,
+    0.708,
+    0.55
+   ],
+   "relative_font_size": 0.1111,
+   "center": [
+    0.499,
+    0.494
+   ],
+   "color_hex": "#666A67",
+   "confidence": 0.85,
+   "evidence_level": "observed",
+   "shot_id": "S001",
+   "t": 3.967
+  }
+ ],
+ "subtitle_timing": [
+  {
+   "shot_id": "S001",
+   "appear_seconds": 0.0,
+   "disappear_seconds": 8.0,
+   "evidence_level": "derived",
+   "note": "按镜头边界推定；逐字/弹出等动画方式未测，标 pending"
+  }
+ ],
+ "animation_style": {
+  "value": "pending",
+  "evidence_level": "pending",
+  "note": "入场动画需要逐帧对比，当前未测"
+ },
+ "font_family": {
+  "value": "unknown",
+  "evidence_level": "pending"
+ }
+}

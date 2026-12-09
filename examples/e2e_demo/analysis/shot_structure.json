@@ -1,0 +1,18 @@
+{
+ "shots": [
+  {
+   "shot_id": "S001",
+   "start_seconds": 0.0,
+   "end_seconds": 8.0,
+   "duration_seconds": 8.0,
+   "start_frame": 0,
+   "end_frame": 238,
+   "time_source": "moodreel_origin",
+   "kind": "graphics"
+  }
+ ],
+ "transitions": [],
+ "shot_source": "moodreel_origin",
+ "time_source": "pts",
+ "evidence_level": "observed"
+}

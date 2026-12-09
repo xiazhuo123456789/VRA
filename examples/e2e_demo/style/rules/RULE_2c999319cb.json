@@ -1,0 +1,18 @@
+{
+ "rule_id": "RULE_2c999319cb",
+ "category": "color",
+ "name": "背景色",
+ "description": "画面边缘测得的背景色",
+ "parameters": {
+  "hex": "#010703"
+ },
+ "evidence_level": "observed",
+ "confidence": 0.9,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

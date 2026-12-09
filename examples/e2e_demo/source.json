@@ -1,0 +1,20 @@
+{
+ "schema_version": "1.0",
+ "asset_id": "video_566200974505",
+ "platform": "local",
+ "source_type": "local_file",
+ "source_url": null,
+ "retrieval_status": "success",
+ "retrieval_method": "local_import",
+ "local_path": "source/reference.mp4",
+ "sha256": "56620097450598a2f6db7d76de8037fabdea2aef03b5f400cce465403f7f4f65",
+ "file_size": 109512,
+ "rights_note": "用户确认具有分析和使用权限",
+ "created_at": "2026-12-09T18:09:25+0800",
+ "metadata": {},
+ "media": {
+  "duration": 8.0,
+  "width": 1920,
+  "height": 1080
+ }
+}

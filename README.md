@@ -1,103 +1,114 @@
-# video-teardown
+# VRA · 逆影万物
 
-> 一条命令装完，把片子丢进来说「拆解视频」，它就量出切点、算出发时长、出风格令牌，最后渲一帧给你看。
+**Video Reverse Anything — AI 视频逆向工程与智能复刻系统**
 
-![输入 8 秒参考片 → moodreel 量完渲染的一帧](demo/compare.png)
+> 看懂视频如何诞生，再让 AI 创造新的作品。
 
-左边是输入，右边不是重画，是量完之后渲出来的。底色、字色、字号、留白都是从左边读出来的数。
+传统视频分析：输入视频 → 分析画面 → 输出报告。
+VRA：**逆向观察 → 证据提取 → 规律推导 → 风格建模 → 独立复现 → 结果验证 → 知识沉淀。**
+
+每一条重要结论都锚定时间戳、关键帧或音频证据。推断明确标 `inferred`，不伪装成事实。
+
+![输入参考片 → 量完渲染的一帧](demo/compare.png)
 
 ---
 
-## 它到底是什么
+## 闭环长什么样
 
-一个 skill。它不是软件，是一层"调用顺序 + 判断规矩 + 报错避坑"。
+```
+参考视频 ──intake──▶ 项目 ──analyze──▶ 八维分析产物 ──learn──▶ 风格 DNA
+                                                        │
+新文案 ──replicate──▶ 分镜+时间轴+渲染清单 ◀──检索── 知识库（SQLite+文件，版本化）
+              │
+              ▼
+        render（FFmpeg/Hypit 适配器）──▶ 成片 ──qc──▶ 质量报告+纠偏 ──feedback──▶ 知识库新版本
+```
 
-真正干活的是两个开源工具，skill 只负责把它们串对顺序、把踩过的坑写清楚。
+## 快速开始
 
-| 层 | 工具 | 干什么 |
-|---|---|---|
-| 量 | [moodreel](https://github.com/gnipbao/moodreel) | 把片子变成数：切点、静止占比、运动面积、配色、版面、字号、时长 |
-| 拆 | 四轮提示词 | 把数变成人能读的规矩：结构表、四项规矩、分镜制作单 |
-| 复刻 | [hypit](https://github.com/hypit-ai/hypit) | 把规矩变成片子，画面锚在词上，换口播自动跟着走 |
-
-拆的过程有数，不靠印象。每条结论都得能看出是"量出来的"还是"猜的"。
-
-## 一条命令
-
-**装：**
-
-macOS / Linux
 ```bash
-bash install.sh --install-deps
+# 依赖：Python≥3.11、ffmpeg（含 libx264）、numpy、Pillow、requests；OCR 可选 tesseract
+pip install numpy pillow requests
+
+# 端到端一条命令（本地参考片 + 新文案）
+python3 -m vra run 参考片.mp4 --project ./项目 --knowledge ./知识库 --text 新文案.txt
+
+# 或分步
+python3 -m vra intake 参考片.mp4 --project ./项目
+python3 -m vra analyze --project ./项目            # 有 moodreel 自动用 origin 判型
+python3 -m vra learn ./项目 --knowledge ./知识库 --name 我的风格
+python3 -m vra replicate --knowledge ./知识库 --style <ID> --text 新文案.txt --project ./新项目
+python3 -m vra render --project ./新项目 --backend ffmpeg
+python3 -m vra qc --project ./新项目 --knowledge ./知识库 --style <ID>
+python3 -m vra feedback --knowledge ./知识库 --style <ID> --rule <RULE_ID> --confirm
 ```
 
-Windows
-```powershell
-powershell -ExecutionPolicy Bypass -File install.ps1 -InstallDeps
-```
+Windows 同样可跑（路径、字体、ffmpeg 版本差异见 [SKILL.md](SKILL.md)）。
 
-**用：**
+## 模块一览
 
-说出或输入 `$video-teardown`，然后把参考片给它。也可以直接说"拆解这个视频"。
-
-## 六个阶段
-
-顺序不能调。测量在拆解之前，是为了让第 1 轮的表格填真数，而不是让模型看着缩略图猜。
-
-```
-0 备料 → 1 测量 → 2 声音 → 3 四轮拆解 → 4 复刻 → 5 纠偏
-```
-
-不用每次跑完。只想知道这片子怎么做的，跑到阶段 3 停；只想换口播，从阶段 3 开始。
-
-详细规矩在 [SKILL.md](SKILL.md)，工具层实测数据在 [references/工具层.md](references/工具层.md)。
-
-## 依赖
-
-| 依赖 | 版本 | 不装会怎样 |
+| 模块 | 干什么 | 关键产物 |
 |---|---|---|
-| Python | ≥ 3.11 | 跑不了 |
-| ffmpeg | 任意 | 读不了帧 |
-| Node | ≥ 18 | 渲不出图 |
-| moodreel | 官方仓库 | 退化成只出粗扫数表 |
-| 渲染依赖（three / puppeteer） | 随 moodreel | 渲不出图 |
+| intake | 抖音/B站/通用链接识别、合规获取、本地导入、SSRF 防线 | source.json（SHA-256） |
+| media/frames | 探测、真实 PTS 时间戳（VFR 正确）、关键帧 | media_info.json、keyframes/ |
+| analysis | 镜头/构图/色彩/文字/动效/运镜/音频/叙事 八维 | analysis/*.json + INDEX.md |
+| style | 风格 DNA、证据等级、单/多视频学习、融合 | rules/*.json |
+| knowledge | 文件+SQLite 索引、版本、检索、导出 | index.sqlite、styles/ |
+| assets | 用户导入素材、标签匹配（不碰私人目录） | assets.json |
+| replication | 新内容解析、风格迁移、分镜、时间轴 | storyboard.json、render_manifest.json |
+| render | RenderAdapter：FFmpeg 已实现，Hypit 可选 | output/new_video.mp4 |
+| qc | 技术检查+风格一致性+可执行纠偏 | quality_report.json、QC.md |
+| taskmgr | 阶段状态、断点续跑、日志 | task.json、logs/ |
 
-`install.sh` 只装 Python 和 npm 侧的包。系统级的 Python、ffmpeg、Node 它会检查并告诉你装什么命令，不擅自改你的系统。
+## 证据纪律
 
-**第一次装大概 5–10 分钟**，其中 npm 那步要下 Chromium（约 150MB）。
+| 等级 | 含义 | 约束 |
+|---|---|---|
+| observed | 工具测量 | 保留原始数据与证据位置 |
+| derived | 多观察归纳 | 记录推导依据与样本范围 |
+| inferred | 推断 | 置信度强制 ≤0.5，不当硬规则 |
+| pending | 未测 | 不用于高置信度结论 |
 
-## 几个已经踩过的坑
+## 与 1.x 的关系
 
-这些写在技能里，也是这个仓库最值钱的部分：
+1.x 的「moodreel 量 + 四轮提示词拆 + hypit 复刻」skill 流程**完整保留**（`scripts/`、`references/`、SKILL.md 后半部分）。
+2.0 把它升级为可运行系统：moodreel 仍是首选测量层（origin 判型自动复用），四轮提示词仍是人机协作拆解的参考，hypit 降为可选渲染适配器。
 
-- 降帧率到 15fps 省 33% 时间，但切点漏一个、密度差 38%、缓动识别归零。**时间不能动，只能降画面尺寸。**
-- 2 核机器上三路并行只快 1.19 倍，单条反而翻倍。并行受核数限制。
-- 4GB 内存跑整片 `measure` 必 OOM，峰值 3.55GB。切片到 8 秒才跑得动。
-- ffmpeg 5.1 以上别挂 shim。新版删了 `-vsync`，挂了反而报错。
+P0 底层修复：VFR 真实时间戳、切点转换失败不再被吞、子进程超时、shim 不再写死路径、SSRF 核心层拦截。
+
+## 边界
+
+- 不默认调用任何个人 IP、私人知识库或私有素材；素材全部用户导入。
+- 不绕过登录、DRM、访问控制；获取失败给错误码并引导本地导入。
+- 不承诺未验证的性能倍数；以测试集和量化指标说话。
+- ASR/TTS/LLM 通过适配器接入；引擎不在就标 `NOT_AVAILABLE`，不编造。
+
+## 测试与验收
+
+```bash
+python3 -m pytest tests/ -q     # 30 项：单元 + 集成（分析→学习→复刻→渲染→质检）
+```
+
+端到端验收记录见 [docs/验收报告.md](docs/验收报告.md)。示例产物在 `examples/e2e_demo/`，复刻成片在 `demo/vra_replica.mp4`。
 
 ## 许可
 
-这个仓库**不打包** moodreel 和 hypit 的源码，只写依赖和仓库链接。所以不用承担它们的许可义务。
+本仓库自己的代码：MIT（见 LICENSE）。不打包 moodreel / hypit 源码，只写依赖与链接。
 
-- 本仓库自己的代码：随便用。
 - moodreel：MIT，版权归 gnipbao。
-- hypit：改良版 Apache 2.0，自用和 fork 公开可以，禁止做多租户服务、禁止商业再分发。
+- hypit：改良版 Apache 2.0，自用和 fork 公开可以，禁止多租户服务、禁止商业再分发。
 - 四轮提示词：作者自己的。
-
-如果你想把 moodreel 一起打包进来，记得带上它原来的 `LICENSE` 和 `NOTICE`。
 
 ---
 
 ## English
 
-A skill that tears a reference video down to measured rules, then rebuilds it with your own content.
+**VRA — Video Reverse Anything.** An AI video reverse-engineering and style-replication system.
 
-Measure with [moodreel](https://github.com/gnipbao/moodreel), break down with a fixed four-round prompt, rebuild with [hypit](https://github.com/hypit-ai/hypit). Every number has a source; guesses are labelled as guesses.
+It closes the loop: observe → extract evidence → derive rules → model style → reproduce with new content → verify → accumulate knowledge. Every claim carries timestamps, keyframes or audio evidence; inferences are labelled, never disguised as facts.
 
 ```bash
-bash install.sh --install-deps
+python3 -m vra run reference.mp4 --project ./proj --knowledge ./kb --text new_script.txt
 ```
-
-Then say "tear down this video" and hand it the file. It writes the cut sheet, the motion table, and a style frame.
 
 This repo does **not** bundle moodreel or hypit. It only points at them.

@@ -1,0 +1,18 @@
+{
+ "rule_id": "RULE_307b1fa645",
+ "category": "motion",
+ "name": "缓动倾向",
+ "description": "运动量首尾对比粗判的缓动类型",
+ "parameters": {
+  "easing": "linear_like"
+ },
+ "evidence_level": "derived",
+ "confidence": 0.6,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

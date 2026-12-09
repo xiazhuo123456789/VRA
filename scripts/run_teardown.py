@@ -81,7 +81,7 @@ def run_moodreel(repo, args):
     code = ("import sys; sys.argv = ['moodreel'] + sys.argv[1:]; "
             "from moodreel.cli import main; main()")
     cmd = [sys.executable, "-c", code] + args
-    return subprocess.run(cmd, cwd=repo, env=moodreel_env(repo))
+    return subprocess.run(cmd, cwd=repo, env=moodreel_env(repo), timeout=3600)
 
 
 def find_repo(given):
@@ -119,7 +119,7 @@ def run_one(video, out, args, repo, tag=""):
             "--shots-out", os.path.join(out, "shots_all.json"),
             "--active-out", os.path.join(out, "shots_active.json"),
             "--active-threshold", str(args.active_threshold),
-        ])
+        ], timeout=3600)
         if r.returncode != 0:
             log("%s粗扫失败，放弃这条" % p)
             return False, time.time() - t_start
@@ -150,10 +150,14 @@ def run_one(video, out, args, repo, tag=""):
     if use_mr:
         if args.force or not os.path.isfile(shots_std):
             log("%s3/4 切点转标准分段…" % p)
-            subprocess.run([
+            # P0 修复：以前 check=False 会把转换失败吞掉，下游拿到旧表/空表。
+            r = subprocess.run([
                 sys.executable, os.path.join(HERE, "shots_from_origin.py"),
                 origin_json, "--out", shots_std,
-            ], check=False)
+            ], timeout=120)
+            if r.returncode != 0 or not os.path.isfile(shots_std):
+                log("%s切点转换失败，后续精扫跳过（保留粗扫产物）" % p)
+                use_mr = False
         else:
             log("%s3/4 分段文件已存在，跳过" % p)
 
@@ -257,7 +261,8 @@ def write_index(out, video):
             "- 全片最大帧差 %.1f，%s" % (
                 c["max_diff"], "有硬切" if c["has_hard_cut"] else "没有硬切，全是渐变"),
             "",
-            "## 分段", "",
+            "## 分段（粗扫）", "",
+            "标准镜头表以 `origin/shots.json` 为准（存在时）；下表是粗扫分段，仅供对照。", "",
             "| 段 | 起 | 止 | 秒 | 静止% | 每帧变化% | p90% | 段内峰值 | 有动作 |",
             "|---|---|---|---|---|---|---|---|---|",
         ]

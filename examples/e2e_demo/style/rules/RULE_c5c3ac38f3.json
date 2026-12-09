@@ -1,0 +1,21 @@
+{
+ "rule_id": "RULE_c5c3ac38f3",
+ "category": "rhythm",
+ "name": "镜头节奏",
+ "description": "平均/中位镜长与切点密度",
+ "parameters": {
+  "mean_shot_seconds": 8.0,
+  "median_shot_seconds": 8.0,
+  "cuts_per_minute": 0.0,
+  "pace_trend": "stable"
+ },
+ "evidence_level": "observed",
+ "confidence": 0.95,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "confirmed"
+}

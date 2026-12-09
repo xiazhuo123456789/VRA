@@ -1,0 +1,19 @@
+{
+ "rule_id": "RULE_0e3ebaa561",
+ "category": "color",
+ "name": "文字对比度",
+ "description": "文字候选色与背景的对比度（WCAG 比值）",
+ "parameters": {
+  "min": 3.8,
+  "median": 3.8
+ },
+ "evidence_level": "observed",
+ "confidence": 0.85,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

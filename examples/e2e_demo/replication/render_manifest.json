@@ -1,0 +1,282 @@
+{
+ "schema_version": "1.0",
+ "created_at": "2026-12-09T18:12:05",
+ "style_id": "style_20261209_180953",
+ "canvas": {
+  "width": 1920,
+  "height": 1080
+ },
+ "fps": 30,
+ "total_seconds": 31.98,
+ "video_codec": "libx264",
+ "pixel_format": "yuv420p",
+ "audio": {
+  "codec": "aac",
+  "sample_rate": 44100,
+  "tracks": [],
+  "note": "未提供口播音频时渲染静音轨；TTS 属外部依赖"
+ },
+ "shots": [
+  {
+   "shot_id": "S001",
+   "start": 0.0,
+   "end": 7.63,
+   "voiceover": "为什么优秀视频值得逆向研究？因为画面背后藏着可复用的设计规律。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": "为什么优秀视频值得逆向研究？因为画面",
+    "title_size": 0.1111,
+    "subtitle": "为什么优秀视频值得逆向研究？因为画面背后藏着可复用的设计规律。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "scale_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  },
+  {
+   "shot_id": "S002",
+   "start": 7.63,
+   "end": 12.88,
+   "voiceover": "VRA 把每条结论都锚定在时间戳和关键帧上。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": null,
+    "title_size": 0.1111,
+    "subtitle": "VRA 把每条结论都锚定在时间戳和关键帧上。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "fade_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  },
+  {
+   "shot_id": "S003",
+   "start": 12.88,
+   "end": 17.42,
+   "voiceover": "观察到的数值和推断出的意图分开保存。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": null,
+    "title_size": 0.1111,
+    "subtitle": "观察到的数值和推断出的意图分开保存。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "fade_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  },
+  {
+   "shot_id": "S004",
+   "start": 17.42,
+   "end": 21.96,
+   "voiceover": "学会的风格进入知识库，随时可以检索。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": null,
+    "title_size": 0.1111,
+    "subtitle": "学会的风格进入知识库，随时可以检索。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "fade_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  },
+  {
+   "shot_id": "S005",
+   "start": 21.96,
+   "end": 27.21,
+   "voiceover": "换一份全新的文案，旧规律照样能生成新作品。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": null,
+    "title_size": 0.1111,
+    "subtitle": "换一份全新的文案，旧规律照样能生成新作品。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "fade_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  },
+  {
+   "shot_id": "S006",
+   "start": 27.21,
+   "end": 31.98,
+   "voiceover": "这就是逆向观察 to 知识沉淀的完整闭环。",
+   "visual": {
+    "background": "#010703",
+    "main_element": "animated_text",
+    "layout": "center",
+    "title": null,
+    "title_size": 0.1111,
+    "subtitle": "这就是逆向观察 to 知识沉淀的完整闭环。",
+    "subtitle_size": 0.0222,
+    "subtitle_center_y": 0.93,
+    "text_color": "#6D736F",
+    "palette": [
+     "#010703",
+     "#0A100C",
+     "#000602"
+    ]
+   },
+   "motion": {
+    "type": "fade_in",
+    "duration": 0.4,
+    "easing": "ease_out"
+   },
+   "transition_out": "cut",
+   "transition_seconds": 0.0,
+   "style_rules": [
+    "RULE_0e3ebaa561",
+    "RULE_188de1e612",
+    "RULE_1f7547feb2",
+    "RULE_2c999319cb",
+    "RULE_307b1fa645",
+    "RULE_581bd98994",
+    "RULE_8140272848",
+    "RULE_85dcafa2d8",
+    "RULE_8dac735400",
+    "RULE_bff2f88366",
+    "RULE_c5c3ac38f3"
+   ],
+   "assets": []
+  }
+ ],
+ "backend_requirements": [
+  "ffmpeg>=4.3"
+ ]
+}

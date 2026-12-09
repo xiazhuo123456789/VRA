@@ -1,0 +1,21 @@
+{
+ "rule_id": "RULE_1f7547feb2",
+ "category": "typography",
+ "name": "标题字号",
+ "description": "标题相对字号与颜色",
+ "parameters": {
+  "relative_font_size": 0.1111,
+  "colors": [
+   "#666A67"
+  ]
+ },
+ "evidence_level": "observed",
+ "confidence": 0.8,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

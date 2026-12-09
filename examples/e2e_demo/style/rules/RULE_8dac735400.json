@@ -1,0 +1,19 @@
+{
+ "rule_id": "RULE_8dac735400",
+ "category": "motion",
+ "name": "静动比例",
+ "description": "以静止为主的镜头占比与典型运动面积",
+ "parameters": {
+  "static_shot_ratio": 1.0,
+  "median_motion_area_percent": 6.1
+ },
+ "evidence_level": "observed",
+ "confidence": 0.9,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

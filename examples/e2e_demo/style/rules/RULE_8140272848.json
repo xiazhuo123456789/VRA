@@ -1,0 +1,23 @@
+{
+ "rule_id": "RULE_8140272848",
+ "category": "typography",
+ "name": "字幕位置与字号",
+ "description": "字幕相对字号、垂直位置、颜色（OCR 测量）",
+ "parameters": {
+  "relative_font_size": 0.0222,
+  "center_y": 0.953,
+  "in_bottom_safe_area": true,
+  "colors": [
+   "#6D736F"
+  ]
+ },
+ "evidence_level": "observed",
+ "confidence": 0.85,
+ "source_shots": [
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

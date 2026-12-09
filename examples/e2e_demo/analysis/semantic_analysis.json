@@ -1,0 +1,44 @@
+{
+ "llm": {
+  "available": false,
+  "engine": null,
+  "note": "叙事分析使用测量数据 + 规则推断，全部标 inferred"
+ },
+ "structure_markers": [
+  {
+   "role": "hook",
+   "shot_id": "S001",
+   "start_seconds": 0.0,
+   "end_seconds": 8.0,
+   "basis": "首镜默认为开场钩子；内容是否构成悬念需人工确认",
+   "evidence_level": "inferred"
+  },
+  {
+   "role": "closing",
+   "shot_id": "S001",
+   "start_seconds": 0.0,
+   "end_seconds": 8.0,
+   "basis": "末镜默认为收束；是否有总结/CTA 需看文字内容",
+   "evidence_level": "inferred"
+  }
+ ],
+ "pace": {
+  "mean_shot_seconds": 8.0,
+  "median_shot_seconds": 8.0,
+  "shot_seconds_min": 8.0,
+  "shot_seconds_max": 8.0,
+  "cuts_per_minute": 0.0,
+  "pace_by_thirds": [
+   8.0
+  ],
+  "pace_trend": "stable",
+  "evidence_level": "observed"
+ },
+ "title_shots": {
+  "shots": [
+   "S001"
+  ],
+  "evidence_level": "observed"
+ },
+ "note": "结构角色（钩子/高潮/收束）为推断；节奏数值为测量。两者分开标注。"
+}

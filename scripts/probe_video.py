@@ -123,10 +123,33 @@ def main():
     ap.add_argument("--active-out", help="只把「有动作」的分段写成 --shots 格式 JSON，给精扫用")
     ap.add_argument("--active-threshold", type=float, default=2.0,
                     help="每帧变化%% 超过它算有动作，默认 2.0")
+    ap.add_argument("--time-source", choices=["auto", "pts", "frame_rate"], default="auto",
+                    help="时间戳来源：pts=真实帧时间戳（VFR 正确）；frame_rate=帧率推算（旧行为）。"
+                         "auto 优先 pts，拿不到再退回帧率并标注")
     ap.add_argument("--quiet", action="store_true")
     args = ap.parse_args()
 
     meta = ffprobe(args.video)
+
+    # P0 修复（VRA 2.0 §5.2）：VFR 视频不能用 r_frame_rate 推每帧时间。
+    # 优先取真实 PTS；拿不到才退回帧率推算，并在结果里标明 time_source。
+    times = None
+    time_source = "frame_rate"
+    if args.time_source in ("auto", "pts"):
+        try:
+            pr = subprocess.run(
+                ["ffprobe", "-v", "error", "-select_streams", "v:0",
+                 "-show_entries", "frame=best_effort_timestamp_time", "-of", "json", args.video],
+                capture_output=True, text=True, timeout=600)
+            fr = json.loads(pr.stdout).get("frames") or []
+            ts = [float(f["best_effort_timestamp_time"]) for f in fr
+                  if f.get("best_effort_timestamp_time") not in (None, "N/A")]
+            if len(ts) >= 2:
+                times = ts
+                time_source = "pts"
+        except Exception:
+            if args.time_source == "pts":
+                sys.exit("拿不到真实 PTS；改用 --time-source frame_rate 或检查文件")
     w = args.width
     h = max(2, int(round(meta["height"] / meta["width"] * w / 2.0)) * 2)
 
@@ -190,9 +213,19 @@ def main():
             segs.append(seg)
 
     total = idx
+    # 用真实时间戳重算每段的起止秒（帧号只作辅助索引）
+    if times:
+        for s in segs:
+            if s["f0"] < len(times):
+                s["t0"] = round(times[s["f0"]], 3)
+            end_i = s["f1"] + 1
+            s["t1"] = round(times[end_i], 3) if end_i < len(times) else round(
+                (meta["duration"] or (times[-1] if times else 0)), 3)
+            s["seconds"] = round(s["t1"] - s["t0"], 3)
     diffs = np.asarray(all_diffs, dtype=np.float32) if all_diffs else np.zeros(1, dtype=np.float32)
     result = {
         "meta": meta,
+        "time_source": time_source,
         "params": {
             "sample": "%dx%d" % (w, h),
             "cut_threshold": args.cut_threshold,

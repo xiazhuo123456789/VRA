@@ -1,0 +1,28 @@
+{
+ "rule_id": "RULE_85dcafa2d8",
+ "category": "narrative",
+ "name": "叙事结构",
+ "description": "钩子/高潮/收束位置（规则推断）",
+ "parameters": {
+  "markers": [
+   {
+    "role": "hook",
+    "shot_id": "S001"
+   },
+   {
+    "role": "closing",
+    "shot_id": "S001"
+   }
+  ]
+ },
+ "evidence_level": "inferred",
+ "confidence": 0.4,
+ "source_shots": [
+  "S001",
+  "S001"
+ ],
+ "source_video_ids": [
+  "video_566200974505"
+ ],
+ "status": "candidate"
+}

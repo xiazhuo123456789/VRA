@@ -1,0 +1,101 @@
+{
+ "schema_version": "1.0",
+ "video": "/home/user/Doubao/chats/38459337358907906/e2e/new_project/output/new_video.mp4",
+ "manifest": "/home/user/Doubao/chats/38459337358907906/e2e/new_project/replication/render_manifest.json",
+ "total": 9,
+ "passed": 9,
+ "failed": 0,
+ "checks": [
+  {
+   "check_id": "QC_TECH_RES",
+   "dimension": "technical",
+   "target_rule": "canvas",
+   "observed_value": "1920x1080",
+   "target_value": "1920x1080",
+   "passed": true,
+   "severity": "major",
+   "fix": null
+  },
+  {
+   "check_id": "QC_TECH_DUR",
+   "dimension": "technical",
+   "target_rule": "timeline",
+   "observed_value": 32.0,
+   "target_value": "31.48–32.48",
+   "passed": true,
+   "severity": "major",
+   "fix": null
+  },
+  {
+   "check_id": "QC_TECH_FPS",
+   "dimension": "technical",
+   "target_rule": "fps",
+   "observed_value": 29.997,
+   "target_value": 30,
+   "passed": true,
+   "severity": "minor",
+   "fix": null
+  },
+  {
+   "check_id": "QC_TECH_AUD",
+   "dimension": "technical",
+   "target_rule": "audio_track",
+   "observed_value": "有",
+   "target_value": "有（可为静音）",
+   "passed": true,
+   "severity": "major",
+   "fix": null
+  },
+  {
+   "check_id": "QC_TECH_BLACK",
+   "dimension": "technical",
+   "target_rule": "no_black_frames",
+   "observed_value": "0.03s 黑屏",
+   "target_value": "意外黑屏 ≤ 0.10s（片头单帧伪影容忍）",
+   "passed": true,
+   "severity": "major",
+   "fix": null
+  },
+  {
+   "check_id": "QC_TECH_FREEZE",
+   "dimension": "technical",
+   "target_rule": "no_unexpected_freeze",
+   "observed_value": "无",
+   "target_value": "声明运动的镜头不应冻结 >2.5s",
+   "passed": true,
+   "severity": "minor",
+   "fix": null
+  },
+  {
+   "check_id": "QC_STYLE_COLOR",
+   "dimension": "color",
+   "target_rule": "RULE_188de1e612",
+   "observed_value": "主色平均 RGB 距离 1.3",
+   "target_value": "<= 60",
+   "passed": true,
+   "severity": "major",
+   "fix": null
+  },
+  {
+   "check_id": "QC_STYLE_RHYTHM",
+   "dimension": "rhythm",
+   "target_rule": "storyboard",
+   "observed_value": "6 镜",
+   "target_value": "6 镜",
+   "passed": true,
+   "severity": "minor",
+   "fix": null
+  },
+  {
+   "check_id": "QC_STYLE_SUBPOS",
+   "dimension": "typography",
+   "target_rule": "RULE_8140272848",
+   "observed_value": 0.932,
+   "target_value": 0.953,
+   "passed": true,
+   "severity": "minor",
+   "fix": null
+  }
+ ],
+ "top_fixes": []
+}
