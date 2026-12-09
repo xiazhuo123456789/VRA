@@ -1,0 +1,7 @@
+interface:
+  display_name: "视频拆解复刻"
+  short_description: "moodreel 量、四轮提示词拆、hypit 复刻，三层拼成一条可复刻的拆解链"
+  default_prompt: "使用 $video-teardown 帮我完成……"
+
+policy:
+  allow_implicit_invocation: true
