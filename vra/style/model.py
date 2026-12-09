@@ -15,18 +15,29 @@ RULE_STATUSES = ("candidate", "confirmed", "deprecated")
 CATEGORIES = ("color", "composition", "typography", "rhythm", "camera",
               "motion", "transition", "graphics", "sound", "narrative")
 
+# 2.x 规则五类（方案 §7.2）：
+# stable   稳定规律：多数样本支持且参数集中
+# elastic  弹性规律：多数样本支持但参数分布宽，用区间不用单点
+# scene    场景规律：只在部分样本/场景出现，按条件使用
+# one_off  单片特例：仅一条视频支持，不升级为整体风格
+# conflict 冲突规律：样本间互相矛盾，保留分支不做平均
+RULE_CLASSES = ("stable", "elastic", "scene", "one_off", "conflict")
+
 
 def make_rule(category, name, description, parameters, evidence_level,
-              confidence, source_shots, source_video_ids, status="candidate"):
+              confidence, source_shots, source_video_ids, status="candidate",
+              rule_class=None, support_videos=None, frequency=None,
+              parameter_range=None):
     assert category in CATEGORIES, category
     assert evidence_level in EVIDENCE_LEVELS, evidence_level
     assert status in RULE_STATUSES, status
+    assert rule_class is None or rule_class in RULE_CLASSES, rule_class
     # inferred/pending 不允许高置信度
     if evidence_level in ("inferred", "pending"):
         confidence = min(confidence, 0.5)
     key = json.dumps([category, name, parameters], sort_keys=True, ensure_ascii=False)
     rid = "RULE_" + hashlib.sha1(key.encode()).hexdigest()[:10]
-    return {
+    r = {
         "rule_id": rid,
         "category": category,
         "name": name,
@@ -38,6 +49,15 @@ def make_rule(category, name, description, parameters, evidence_level,
         "source_video_ids": list(source_video_ids),
         "status": status,
     }
+    if rule_class is not None:
+        r["rule_class"] = rule_class
+    if support_videos is not None:
+        r["support_videos"] = list(support_videos)
+    if frequency is not None:
+        r["frequency"] = round(float(frequency), 3)
+    if parameter_range is not None:
+        r["parameter_range"] = parameter_range
+    return r
 
 
 def validate_rule(r):

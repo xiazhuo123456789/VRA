@@ -42,6 +42,7 @@ PIPELINE_CODES = {
     "BACKEND_UNAVAILABLE": "渲染后端不可用",
     "CONTENT_EMPTY": "新内容为空",
     "STAGE_FAILED": "阶段执行失败",
+    "PROVIDER_UNAVAILABLE": "ASR/TTS 引擎不可用或未适配",
 }
 
 

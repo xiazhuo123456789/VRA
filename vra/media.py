@@ -96,6 +96,16 @@ def probe(path, timeout=DEFAULT_TIMEOUT):
     return info, data
 
 
+def audio_duration(path, timeout=DEFAULT_TIMEOUT):
+    """纯音频文件时长（秒）。probe 要求视频流，音频用这个。"""
+    raw = _run(["ffprobe", "-v", "error", "-show_entries", "format=duration",
+                "-of", "json", path], timeout)
+    try:
+        return float(json.loads(raw)["format"]["duration"])
+    except (json.JSONDecodeError, KeyError, ValueError, TypeError):
+        raise err("PROBE_FAILED", "拿不到音频时长：%s" % path)
+
+
 def frame_times(path, timeout=DEFAULT_TIMEOUT):
     """逐帧真实时间戳（秒）。VFR 的唯一正确来源。
 

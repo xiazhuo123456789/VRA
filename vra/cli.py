@@ -43,6 +43,33 @@ def cmd_analyze(a):
         raise
 
 
+def cmd_reverse(a):
+    from .reverse.engine import reverse_project
+    from .taskmgr import TaskManager
+    tm = TaskManager(a.project)
+    outputs = [_p(a.project, "reverse", f) for f in
+               ("elements.json", "animations.json", "timeline.json", "evidence.json",
+                "hypotheses.json", "investigation_log.json", "REVERSE.md")]
+    if tm.is_done("reverse", outputs, a.force):
+        tm.log("reverse", "已有完整产物，跳过（--force 重跑）")
+        return
+    budget = {}
+    if a.max_rounds is not None:
+        budget["max_rounds"] = a.max_rounds
+    if a.max_frames is not None:
+        budget["base_max_frames"] = a.max_frames
+    if a.timeout is not None:
+        budget["timeout_seconds"] = a.timeout
+    try:
+        res = reverse_project(a.project, budget=budget,
+                              log=lambda m: tm.log("reverse", m))
+        tm.stage_done("reverse", outputs)
+        print(json.dumps(res, ensure_ascii=False))
+    except VRAError as e:
+        tm.stage_failed("reverse", e.to_dict())
+        raise
+
+
 def cmd_learn(a):
     from .knowledge.store import KnowledgeBase
     from .style.learn import learn_multi, learn_single
@@ -96,12 +123,43 @@ def cmd_replicate(a):
     rules = [r for r in style["rules"] if r["status"] != "deprecated"]
     content = load_content(a.text)
     am = AssetManager(a.asset_dir) if a.asset_dir else None
-    sb = plan_storyboard(content, rules, canvas=(a.width, a.height), fps=a.fps, asset_manager=am)
+    if a.element_level:
+        from .replication.elements import plan_element_storyboard
+        ref = _p(a.reference, "reverse") if a.reference else None
+        if ref and not os.path.isdir(ref):
+            from .errors import err
+            raise err("STAGE_FAILED", "参考项目没有 reverse 产物，先跑 vra reverse")
+        sb = plan_element_storyboard(content, rules, reference_reverse=ref,
+                                     canvas=(a.width, a.height), fps=a.fps, asset_manager=am)
+    else:
+        sb = plan_storyboard(content, rules, canvas=(a.width, a.height), fps=a.fps, asset_manager=am)
     tm = TaskManager(a.project)
     rdir = _p(a.project, "replication")
     write_json(_p(rdir, "content.json"), content)
-    write_json(_p(rdir, "storyboard.json"), sb)
     tracks = [{"path": os.path.abspath(t), "start_seconds": 0.0} for t in (a.audio or [])]
+    if a.tts:
+        from .media import audio_duration
+        from .providers import synthesize
+        adir = _p(rdir, "audio")
+        os.makedirs(adir, exist_ok=True)
+        t = 0.0
+        tts_tracks = []
+        for s in sb["shots"]:
+            apath = _p(adir, s["shot_id"] + ".mp3")
+            r = synthesize(s["voiceover"], apath)
+            if r["status"] != "OK":
+                from .errors import err
+                raise err("PROVIDER_UNAVAILABLE", r.get("reason"))
+            adur = audio_duration(apath)
+            dur = round(adur + 0.15, 3)
+            s["start"], s["end"] = round(t, 3), round(t + dur, 3)
+            tts_tracks.append({"path": os.path.abspath(apath), "start_seconds": round(t, 3)})
+            t += dur
+            tm.log("replicate", "TTS %s 实测 %.2fs" % (s["shot_id"], adur))
+        sb["total_seconds"] = round(t, 3)
+        sb["note"] = (sb.get("note") or "") + "；镜长以 TTS 实测音频时长为准"
+        tracks = tts_tracks + tracks
+    write_json(_p(rdir, "storyboard.json"), sb)
     mpath = build_manifest(a.project, sb, style_id=a.style, audio_tracks=tracks)
     kb.record_usage(a.style, sorted({rid for s in sb["shots"] for rid in s["style_rules"]}),
                     tm.state["task_id"])
@@ -161,8 +219,27 @@ def cmd_feedback(a):
 
 
 def cmd_backends(a):
+    from .providers import asr_status, tts_status
     from .render.registry import available_backends
-    print(json.dumps(available_backends(), ensure_ascii=False, indent=1))
+    out = available_backends()
+    out["asr"] = asr_status()
+    out["tts"] = tts_status()
+    print(json.dumps(out, ensure_ascii=False, indent=1))
+
+
+def cmd_correct(a):
+    from .replication.correct import correct_project
+    from .taskmgr import TaskManager
+    tm = TaskManager(a.project)
+    try:
+        res = correct_project(a.project, backend_name=a.backend,
+                              log=lambda m: tm.log("correct", m))
+        tm.stage_done("correct", [_p(a.project, "correction", "deviations.json"),
+                                  _p(a.project, "correction", "CORRECTION.md")])
+        print(json.dumps(res, ensure_ascii=False))
+    except VRAError as e:
+        tm.stage_failed("correct", e.to_dict())
+        raise
 
 
 def cmd_run(a):
@@ -238,6 +315,14 @@ def main(argv=None):
     s.add_argument("--force", action="store_true")
     s.set_defaults(fn=cmd_analyze)
 
+    s = sub.add_parser("reverse", help="元素级逆向：追踪/动画测量/调查循环/时间轴")
+    s.add_argument("--project", required=True)
+    s.add_argument("--max-rounds", type=int, help="最大调查轮数（默认 2）")
+    s.add_argument("--max-frames", type=int, help="基础采样帧上限（默认 480）")
+    s.add_argument("--timeout", type=int, help="调查超时秒数（默认 600）")
+    s.add_argument("--force", action="store_true")
+    s.set_defaults(fn=cmd_reverse)
+
     s = sub.add_parser("learn", help="风格学习（单/多视频）")
     s.add_argument("projects", nargs="+")
     s.add_argument("--knowledge", required=True)
@@ -270,6 +355,9 @@ def main(argv=None):
     s.add_argument("--height", type=int, default=1080)
     s.add_argument("--fps", type=int, default=30)
     s.add_argument("--audio", nargs="*", help="口播/音乐音频文件")
+    s.add_argument("--element-level", action="store_true", help="元素级分镜（动画参数迁移）")
+    s.add_argument("--reference", help="参考项目路径（需已有 reverse 产物）")
+    s.add_argument("--tts", action="store_true", help="TTS 配音并按实测音频时长定镜长")
     s.set_defaults(fn=cmd_replicate)
 
     s = sub.add_parser("render", help="渲染成片")
@@ -292,8 +380,13 @@ def main(argv=None):
     s.add_argument("--note")
     s.set_defaults(fn=cmd_feedback)
 
-    s = sub.add_parser("backends", help="渲染后端可用性")
+    s = sub.add_parser("backends", help="渲染后端与 ASR/TTS 可用性")
     s.set_defaults(fn=cmd_backends)
+
+    s = sub.add_parser("correct", help="自动纠偏：成片再逆向→偏差表→修复→v2（不覆盖原片）")
+    s.add_argument("--project", required=True)
+    s.add_argument("--backend", default="element")
+    s.set_defaults(fn=cmd_correct)
 
     s = sub.add_parser("run", help="端到端闭环")
     s.add_argument("source")

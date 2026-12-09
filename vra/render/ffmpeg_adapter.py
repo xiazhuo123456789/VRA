@@ -197,34 +197,40 @@ class FFmpegAdapter(RenderAdapter):
                        "-c:v", "libx264", "-preset", "veryfast", "-r", str(fps), merged, "-y"])
 
         # 音轨：有则混，无则静音轨（TTS 属外部依赖，明确标注）
-        tracks = manifest.get("audio", {}).get("tracks") or []
-        os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
-        if tracks:
-            inputs = ["-i", merged]
-            fc, maps = [], []
-            for i, tr in enumerate(tracks):
-                if not os.path.isfile(tr["path"]):
-                    raise err("ASSET_MISSING", tr["path"])
-                inputs += ["-i", tr["path"]]
-                delay = int(tr.get("start_seconds", 0) * 1000)
-                fc.append("[%d:a]adelay=%d|%d[a%d]" % (i + 1, delay, delay, i))
-                maps.append("[a%d]" % i)
-            if len(tracks) == 1:
-                cmd = ["ffmpeg", "-v", "error"] + inputs + ["-filter_complex", ";".join(fc),
-                       "-map", "0:v", "-map", maps[0], "-c:v", "copy", "-c:a", "aac",
-                       "-ar", "44100", "-shortest", output_path, "-y"]
-            else:
-                fc.append("%samix=inputs=%d:duration=longest[aout]" % ("".join(maps), len(maps)))
-                cmd = ["ffmpeg", "-v", "error"] + inputs + ["-filter_complex", ";".join(fc),
-                       "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac",
-                       "-ar", "44100", "-shortest", output_path, "-y"]
-            self._run(cmd)
-        else:
-            self._run(["ffmpeg", "-v", "error", "-i", merged,
-                       "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
-                       "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
-                       "-shortest", output_path, "-y"])
+        audio_state = mix_audio_tracks(merged, manifest, output_path, self._run)
         write_json(os.path.join(workdir, "render_log.json"),
                    {"backend": self.name, "clips": clips, "output": output_path,
-                    "audio": "mixed" if tracks else "silent(TTS外部依赖)"})
+                    "audio": audio_state})
         return output_path
+
+
+def mix_audio_tracks(merged, manifest, output_path, run):
+    """混音轨（共享给各渲染后端）。无音轨时渲染静音轨并明确标注。"""
+    tracks = manifest.get("audio", {}).get("tracks") or []
+    os.makedirs(os.path.dirname(os.path.abspath(output_path)), exist_ok=True)
+    if tracks:
+        inputs = ["-i", merged]
+        fc, maps = [], []
+        for i, tr in enumerate(tracks):
+            if not os.path.isfile(tr["path"]):
+                raise err("ASSET_MISSING", tr["path"])
+            inputs += ["-i", tr["path"]]
+            delay = int(tr.get("start_seconds", 0) * 1000)
+            fc.append("[%d:a]adelay=%d|%d[a%d]" % (i + 1, delay, delay, i))
+            maps.append("[a%d]" % i)
+        if len(tracks) == 1:
+            cmd = ["ffmpeg", "-v", "error"] + inputs + ["-filter_complex", ";".join(fc),
+                   "-map", "0:v", "-map", maps[0], "-c:v", "copy", "-c:a", "aac",
+                   "-ar", "44100", "-shortest", output_path, "-y"]
+        else:
+            fc.append("%samix=inputs=%d:duration=longest[aout]" % ("".join(maps), len(maps)))
+            cmd = ["ffmpeg", "-v", "error"] + inputs + ["-filter_complex", ";".join(fc),
+                   "-map", "0:v", "-map", "[aout]", "-c:v", "copy", "-c:a", "aac",
+                   "-ar", "44100", "-shortest", output_path, "-y"]
+        run(cmd)
+    else:
+        run(["ffmpeg", "-v", "error", "-i", merged,
+             "-f", "lavfi", "-i", "anullsrc=r=44100:cl=stereo",
+             "-map", "0:v", "-map", "1:a", "-c:v", "copy", "-c:a", "aac",
+             "-shortest", output_path, "-y"])
+    return "mixed" if tracks else "silent(TTS外部依赖)"

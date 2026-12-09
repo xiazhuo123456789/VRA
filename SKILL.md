@@ -21,12 +21,30 @@ python3 -m vra run 参考片.mp4 --project ./项目 --knowledge ./知识库 --te
 分步命令：intake / analyze / learn / styles / assets / replicate / render / qc / feedback / backends，
 详见 `python3 -m vra <命令> --help` 与 docs/使用教程.md。
 
+### 2.x 元素级逆向（2.1.0 新增）
+
+```bash
+python3 -m vra reverse --project ./项目        # 元素追踪/动画测量/证据假设/调查循环/时间轴
+python3 -m vra replicate ... --element-level --reference ./项目   # 动画参数迁移
+python3 -m vra render --project ./新项目 --backend element        # 元素级逐帧渲染
+python3 -m vra correct --project ./新项目      # 成片再逆向→偏差表→v2（不覆盖原片）
+python3 scripts/measure_synthetic.py          # 合成真值测量误差表
+```
+
+2.x 规矩：
+- 元素有独立 ID、归一化+像素双坐标、跨帧轨迹；scale/opacity 是代理测量，随产物标注。
+- 缓动是曲线拟合估计，报 RMSE+置信度；测不到标 unknown/pending，不伪造工程参数。
+- 调查循环有硬预算（轮数/补采帧数/超时），全程日志，失败保留部分结果。
+- 规则分五类（稳定/弹性/场景/单片/冲突），带支持数/频率/参数区间；颜色聚类合并，禁算术平均。
+- 知识库可回滚/撤销/导入导出；纠偏只生成 v2，原成片永不覆盖。
+- 验收见 docs/2.x验收报告.md 与 docs/2.x测量误差表.md。
+
 规矩：
 - 每条规则带证据等级（observed/derived/inferred/pending）、来源镜头、置信度；推断置信度强制 ≤0.5。
 - 镜头表唯一来源 analysis/shots.json（moodreel origin 优先，内置检测器兜底）。
 - 渲染失败保留分镜/时间轴/manifest；缺 ASR/TTS/LLM 标 NOT_AVAILABLE，不编造。
 - 不默认读取个人 IP、私人知识库、私有素材；素材走 assets 导入。
-- 验收以真实运行 + 测试为准：`python3 -m pytest tests/ -q`（30 项）。
+- 验收以真实运行 + 测试为准：`python3 -m pytest tests/ -q`（48 项）。
 
 以下 1.x 三层流程继续有效，适合人机协作逐轮拆解、或只要 SVML 工作流的场景。
 

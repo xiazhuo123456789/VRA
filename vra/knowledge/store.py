@@ -210,6 +210,67 @@ class KnowledgeBase:
         write_json(path, entry)
         return path
 
+    # ---------- 回滚 / 撤销 / 导入（2.x §8.4） ----------
+    def rollback(self, style_id, version, note=None):
+        """恢复到指定历史版本。生成新版本记录，不抹掉历史。"""
+        style = self.get_style(style_id)
+        vdir = os.path.join(style["dir"], "versions", "v%d" % version)
+        vrules = os.path.join(vdir, "rules")
+        if not os.path.isdir(vrules):
+            raise err("STYLE_NOT_FOUND", "%s 无版本 v%d" % (style_id, version))
+        rules = [read_json(os.path.join(vrules, f)) for f in sorted(os.listdir(vrules))
+                 if f.endswith(".json")]
+        for r in rules:
+            validate_rule(r)
+        cur = os.path.join(style["dir"], "rules")
+        keep = {r["rule_id"] + ".json" for r in rules}
+        for f in os.listdir(cur):
+            if f.endswith(".json") and f not in keep:
+                os.remove(os.path.join(cur, f))
+        for r in rules:
+            write_json(os.path.join(cur, r["rule_id"] + ".json"), r)
+        ver = self.db.execute("SELECT MAX(version) FROM versions WHERE style_id=?",
+                              (style_id,)).fetchone()[0] or 1
+        nver = ver + 1
+        self._index_rules(style_id, rules, nver)
+        self._snapshot(style_id, nver, note or "rollback→v%d" % version)
+        self.db.execute("UPDATE styles SET updated_at=? WHERE style_id=?",
+                        (time.strftime("%Y-%m-%dT%H:%M:%S"), style_id))
+        self.db.commit()
+        return {"version": nver, "restored_from": version, "rules": len(rules)}
+
+    def undo(self, style_id):
+        """撤销最近一次变更：回到上一版本。"""
+        hist = self.history(style_id)
+        if len(hist) < 2:
+            raise err("SCHEMA_INVALID", "%s 没有可撤销的变更" % style_id)
+        return self.rollback(style_id, hist[-2]["version"], note="undo")
+
+    def export_style(self, style_id, dest):
+        """导出单个风格为 JSON 包（可导入）。"""
+        style = self.get_style(style_id)
+        bundle = {"schema_version": "1.0", "exported_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
+                  "profile": style["profile"], "rules": style["rules"]}
+        write_json(dest, bundle)
+        return dest
+
+    def import_style(self, src, name=None):
+        """导入风格 JSON 包或导出目录。生成新 style_id，不覆盖现有风格。"""
+        if os.path.isdir(src):
+            profile = read_json(os.path.join(src, "profile.json"))
+            rules = [read_json(os.path.join(src, "rules", f))
+                     for f in sorted(os.listdir(os.path.join(src, "rules")))
+                     if f.endswith(".json")]
+        else:
+            bundle = read_json(src)
+            profile, rules = bundle["profile"], bundle["rules"]
+        for r in rules:
+            validate_rule(r)
+        return self.save_style(name or (profile.get("name", "导入风格") + "（导入）"),
+                               rules, profile.get("video_ids", []),
+                               tags=profile.get("tags", []), meta=profile.get("meta", {}),
+                               note="import")
+
     # ---------- 导出 / 备份 ----------
     def export(self, dest):
         self.db.commit()
